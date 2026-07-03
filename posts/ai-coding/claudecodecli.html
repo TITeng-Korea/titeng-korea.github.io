@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Code with VS Code</title>
+    <style>
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 500;
+        src: url("./assets/fonts/Paperlogy-5Medium.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 600;
+        src: url("./assets/fonts/Paperlogy-6SemiBold.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 700;
+        src: url("./assets/fonts/Paperlogy-7Bold.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 800;
+        src: url("./assets/fonts/Paperlogy-8ExtraBold.woff2") format("woff2");
+      }
+
+      :root {
+        --bg: #08131b;
+        --accent: #3ecf8e;
+        --accent-soft: #a7f3cf;
+        --text: #f5fbff;
+        --text-dim: rgba(245, 251, 255, 0.72);
+        --text-meta: rgba(245, 251, 255, 0.58);
+        --border: rgba(255, 255, 255, 0.12);
+        --shadow: rgba(0, 0, 0, 0.28) 0 18px 48px;
+        --slide-available-height: 720px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at top left, rgba(62, 207, 142, 0.16), transparent 28%),
+          linear-gradient(155deg, #0b1b25 0%, #08131b 44%, #050a0f 100%);
+        color: var(--text);
+        font-family: "Paperlogy", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      .page {
+        width: min(1760px, calc(100vw - 40px));
+        height: 100vh;
+        margin: 0 auto;
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .deck {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slide-shell {
+        display: none;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        opacity: 0;
+        transform: translateX(24px);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+
+      .slide-shell.active {
+        display: grid;
+        grid-template-rows: 1fr;
+        align-items: stretch;
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .slide-frame {
+        position: relative;
+        width: min(100%, calc(var(--slide-available-height) * 16 / 9));
+        max-width: 100%;
+        max-height: var(--slide-available-height);
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 24px;
+        background: #0b2024;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: rgba(0, 0, 0, 0.35) 0 20px 60px;
+        container-type: inline-size;
+        align-self: center;
+        justify-self: center;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        display: flex;
+        flex-direction: column;
+        padding: 110px 132px 126px;
+        overflow: hidden;
+        transform-origin: top left;
+        transform: scale(calc(100cqw / 1920px));
+        background:
+          radial-gradient(circle at right top, rgba(62, 207, 142, 0.12), transparent 24%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0));
+      }
+
+      .scene::before {
+        content: "";
+        position: absolute;
+        inset: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 34px;
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 23px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent-soft);
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 6px rgba(62, 207, 142, 0.12);
+      }
+
+      .scene-title {
+        margin-top: 26px;
+        max-width: 1260px;
+        font-size: 84px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        word-break: keep-all;
+      }
+
+      .scene-subtitle {
+        margin-top: 18px;
+        max-width: 1120px;
+        font-size: 33px;
+        line-height: 1.5;
+        color: var(--text-dim);
+        word-break: keep-all;
+      }
+
+      .title-image {
+        align-items: center;
+        text-align: center;
+      }
+
+      .title-image .scene-title,
+      .title-image .scene-subtitle {
+        max-width: 1320px;
+      }
+
+      .image-frame {
+        position: relative;
+        margin-top: 38px;
+        flex: 1;
+        width: 100%;
+        max-width: 1460px;
+        max-height: 560px;
+        padding: 20px;
+        border-radius: 30px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .image-frame img {
+        width: 100%;
+        height: 100%;
+        max-height: 520px;
+        object-fit: contain;
+        border-radius: 18px;
+        display: block;
+        background: rgba(0, 0, 0, 0.16);
+      }
+
+      .title-bullets .bullets {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 26px;
+        margin-top: 54px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .title-bullets .bullets li {
+        position: relative;
+        min-height: 184px;
+        padding: 34px 34px 34px 42px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: var(--shadow);
+      }
+
+      .title-bullets .bullets li::before {
+        content: "";
+        position: absolute;
+        top: 38px;
+        left: 22px;
+        width: 6px;
+        height: calc(100% - 76px);
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--accent), rgba(62, 207, 142, 0.16));
+      }
+
+      .bullet-label {
+        display: block;
+        margin-bottom: 14px;
+        font-size: 29px;
+        font-weight: 700;
+        color: var(--accent-soft);
+      }
+
+      .bullet-text {
+        display: block;
+        font-size: 28px;
+        line-height: 1.52;
+        color: var(--text-dim);
+        word-break: keep-all;
+      }
+
+      .steps-slide .steps {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        margin-top: 56px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .steps-slide .steps::before {
+        content: "";
+        position: absolute;
+        left: 37px;
+        top: 36px;
+        bottom: 36px;
+        width: 2px;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .step {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .step-num {
+        position: relative;
+        z-index: 1;
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #082018;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: 800;
+        flex-shrink: 0;
+        box-shadow: 0 12px 28px rgba(62, 207, 142, 0.22);
+      }
+
+      .step-body {
+        font-size: 35px;
+        line-height: 1.4;
+        color: var(--text);
+        word-break: keep-all;
+      }
+
+      .code-chip {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 14px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-family: Consolas, Menlo, monospace;
+        font-size: 24px;
+        color: var(--accent-soft);
+      }
+
+      .brand {
+        position: absolute;
+        left: 132px;
+        bottom: 48px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .brand-text,
+      .slide-num {
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.24em;
+        color: var(--text-meta);
+        text-transform: uppercase;
+      }
+
+      .slide-num {
+        position: absolute;
+        right: 132px;
+        bottom: 48px;
+      }
+
+      .slide-num .skill {
+        display: inline-block;
+        margin-right: 10px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        font-size: 14px;
+        letter-spacing: 0.1em;
+      }
+
+      .slide-num .sep {
+        margin: 0 8px;
+      }
+
+      @media (max-width: 900px) {
+        .page {
+          width: min(100vw - 20px, 1760px);
+          padding: 10px 0;
+        }
+
+        .slide-frame {
+          border-radius: 18px;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .page {
+          width: auto;
+          margin: 0;
+          padding: 0;
+        }
+
+        .deck {
+          min-height: auto;
+        }
+
+        .slide-shell {
+          display: flex !important;
+          opacity: 1 !important;
+          transform: none !important;
+          break-after: page;
+        }
+
+        .slide-frame {
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <main class="deck">
+        <section class="slide-shell active">
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">INTRO</div>
+              <div class="scene-title">Claude Code with VS Code</div>
+              <div class="scene-subtitle">VS Code 안에서 Claude Code를 실행하고, </br>간단한 Python Hello World까지 확인하는 입문 흐름</div>
+              <div class="image-frame">
+                <img src="./assets/01_claude_code_vscode_overview.png" alt="VS Code에서 Claude Code를 소개하는 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num">1<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene title-bullets">
+              <div class="eyebrow">MODES</div>
+              <div class="scene-title">시작 방식은 두 가지다</div>
+              <div class="scene-subtitle">터미널 기반 CLI 방식과 VS Code 확장 프로그램 방식 중 편한 쪽으로 시작하면 된다.</div>
+              <ul class="bullets">
+                <li>
+                  <span class="bullet-label">CLI 실행</span>
+                  <span class="bullet-text">PowerShell에서 설치 후 바로 <strong>claude</strong> 명령으로 진입할 수 있다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">확장 프로그램 실행</span>
+                  <span class="bullet-text">VS Code 안에서 Claude Code 패널을 열어 </br>작업 흐름을 이어갈 수 있다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">첫 실습 목표</span>
+                  <span class="bullet-text">Agent에게 <strong>hello.py</strong> 생성을 요청하고 </br>결과 코드를 바로 확인한다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">검증 단계</span>
+                  <span class="bullet-text">마지막에는 터미널에서 <strong>python hello.py</strong>를 실행해 </br>출력까지 확인한다.</span>
+                </li>
+              </ul>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">title-bullets</span>2<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">CLI</div>
+              <div class="scene-title">방법 1. Claude Code CLI 설치</div>
+              <div class="scene-subtitle">PowerShell에서 설치 스크립트를 실행한 뒤 <strong>claude</strong> 명령으로 정상 실행을 확인한다.</div>
+              <div class="code-chip">irm https://claude.ai/install.ps1 | iex</div>
+              <div class="image-frame">
+                <img src="./assets/02_claude_cli_install.png" alt="Claude Code CLI 설치 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>3<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">EXTENSION</div>
+              <div class="scene-title">방법 2. VS Code 확장 프로그램 설치</div>
+              <div class="scene-subtitle"><strong>Ctrl + Shift + X</strong>로 확장 탭을 열고 Claude Code를 검색해 설치하면 </br>VS Code 안에서 바로 사용할 수 있다.</div>
+              <div class="image-frame">
+                <img src="./assets/03_claude_extension_install.png" alt="VS Code에서 Claude Code 확장을 설치하는 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>4<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">PANEL</div>
+              <div class="scene-title">VS Code에서 Claude Code 실행</div>
+              <div class="scene-subtitle">Claude Code를 열어 계정 로그인 후 대화를 시작한다.</div>
+              <div class="image-frame">
+                <img src="./assets/04_claude_extension_panel.png" alt="VS Code에서 Claude Code 패널을 연 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>5<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">PRACTICE</div>
+              <div class="scene-title">실습. hello.py 생성 요청</div>
+              <div class="scene-subtitle">Agent에게 현재 폴더에 <strong>hello.py</strong>를 만들고 <strong>Hello, World!</strong>를 출력하도록 요청한다.</div>
+              <div class="image-frame">
+                <img src="./assets/05_hello_py_request.png" alt="hello.py 생성을 요청하는 대화 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>6<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">RESULT</div>
+              <div class="scene-title">생성된 코드를 에디터에서 바로 확인</div>
+              <div class="scene-subtitle">Claude Code가 만든 <strong>print("Hello, World!")</strong> 한 줄 코드를 </br>VS Code 에디터에서 즉시 검토할 수 있다.</div>
+              <div class="image-frame">
+                <img src="./assets/06_hello_py_editor.png" alt="생성된 hello.py 코드를 보여주는 에디터 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>7<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene title-bullets">
+              <div class="eyebrow">TERMINAL</div>
+              <div class="scene-title">마지막은 터미널 실행으로 검증</div>
+              <div class="scene-subtitle">코드가 만들어졌다면 VS Code 터미널에서 직접 실행해 출력 결과까지 확인해야 한다.</div>
+              <ul class="bullets">
+                <li>
+                  <span class="bullet-label">실행 명령</span>
+                  <span class="bullet-text"><strong>python hello.py</strong>를 터미널에서 실행한다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">기대 결과</span>
+                  <span class="bullet-text">콘솔에 <strong>Hello, World!</strong>가 한 줄 출력되면 성공이다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">의미</span>
+                  <span class="bullet-text">Claude Code는 파일 생성과 코드 작성까지 돕고,</br>개발자는 실행으로 최종 확인한다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">다음 단계</span>
+                  <span class="bullet-text">수정 요청, 파일 설명, 오류 분석 같은 더 긴 작업으로 확장할 수 있다.</span>
+                </li>
+              </ul>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">title-bullets</span>8<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-frame">
+            <div class="scene steps-slide">
+              <div class="eyebrow">FLOW</div>
+              <div class="scene-title">Claude Code 기본 사용 흐름</div>
+              <div class="scene-subtitle">설치부터 실행 확인까지의 가장 짧은 입문 루트를 한 장으로 정리하면 다음과 같다.</div>
+              <ol class="steps">
+                <li class="step">
+                  <div class="step-num">1</div>
+                  <div class="step-body">CLI 또는 VS Code 확장 프로그램으로 Claude Code를 연다.</div>
+                </li>
+                <li class="step">
+                  <div class="step-num">2</div>
+                  <div class="step-body">Agent에게 원하는 파일 생성이나 코드 작업을 자연어로 요청한다.</div>
+                </li>
+                <li class="step">
+                  <div class="step-num">3</div>
+                  <div class="step-body">생성된 파일과 코드를 에디터에서 즉시 확인한다.</div>
+                </li>
+                <li class="step">
+                  <div class="step-num">4</div>
+                  <div class="step-body">터미널 실행으로 결과를 검증하고 다음 요청으로 이어간다.</div>
+                </li>
+              </ol>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Claude Code</span></div>
+              <div class="slide-num"><span class="skill">steps</span>9<span class="sep">/</span>9</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const deck = document.querySelector(".deck");
+        const slides = Array.from(document.querySelectorAll(".slide-shell"));
+        let active = 0;
+
+        function updateViewportMetrics() {
+          const deckHeight = deck ? deck.clientHeight : window.innerHeight;
+          const available = Math.max(220, deckHeight);
+          root.style.setProperty("--slide-available-height", `${available}px`);
+        }
+
+        function render(index) {
+          active = Math.max(0, Math.min(slides.length - 1, index));
+          slides.forEach((slide, i) => slide.classList.toggle("active", i === active));
+          updateViewportMetrics();
+        }
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowLeft") {
+            render(active - 1);
+            event.preventDefault();
+          }
+          if (event.key === "ArrowRight" || event.key === " ") {
+            render(active + 1);
+            event.preventDefault();
+          }
+        });
+
+        window.addEventListener("resize", updateViewportMetrics);
+        render(0);
+      })();
+    </script>
+  </body>
+</html>

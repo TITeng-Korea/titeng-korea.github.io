@@ -344,7 +344,7 @@ git revert &lt;commit-hash&gt;</code></pre>
         author: "심현진 엔지니어 (모바일개발팀)",
         date: "2026.07.03",
         readTime: "읽는 시간 6분",
-        summary: "Antigravity IDE 설치 준비부터 권한 설정, 샘플 저장소 연결, 첫 Agent 실습과 결과 검토까지 한 흐름으로 따라갈 수 있도록 정리한 입문용 자료입니다.",
+        summary: "Antigravity IDE 설치부터, Agent 실습과 결과 검토까지 한 흐름으로 따라갈 수 있도록 정리한 입문용 자료입니다.",
         tags: ["AI Coding", "Antigravity", "IDE", "Agent"],
         content: `
             <h3>리포트 개요</h3>
@@ -404,6 +404,27 @@ git revert &lt;commit-hash&gt;</code></pre>
     },
     {
         id: 21,
+        title: "Claude Code with VS Code",
+        category: "report",
+        categoryKo: "AI 엔지니어링",
+        badgeClass: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200 dark:border-blue-900",
+        author: "성현진 엔지니어 (모듈개발팀)",
+        date: "2026.07.03",
+        readTime: "읽는 시간 3분",
+        summary: "Claude Code를 VS Code 환경에서 사용하는 흐름을 기준으로 설치, 실행 방식, IDE 연동 포인트와 실무 활용 루틴을 정리한 입문용 자료입니다.",
+        tags: ["Claude Code", "VS Code", "AI Coding", "CLI", "IDE"],
+        content: `
+            <h3>리포트 개요</h3>
+            <p>이 자료는 Claude Code를 VS Code와 함께 사용할 때의 기본 흐름을 빠르게 이해할 수 있도록 구성했습니다. 단순히 설치만 설명하는 것이 아니라, 터미널 기반 실행과 편집기 기반 검토가 어떻게 연결되는지, 실제 작업에서 어떤 식으로 활용하는지가 핵심입니다.</p>
+
+            <a href="./ai-coding/claudecodecli.html" target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-black text-white transition hover:bg-primary-700">
+                <span>슬라이드 열기</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </a>
+        `
+    },
+    {
+        id: 22,
         title: "VISA Kernel 거래 흐름 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -486,7 +507,7 @@ bool EmvTranProc(BYTE Cmd_code, BYTE *pCmd, UINT nCmdlen, BYTE *pRsp, UINT *nRsp
         `
     },
     {
-        id: 22,
+        id: 23,
         title: "AMEX Kernel 거래 흐름 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -644,7 +665,7 @@ else                                            → TC (오프라인 승인)</co
         `
     },
     {
-        id: 23,
+        id: 24,
         title: "Mastercard Kernel 거래 흐름 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -762,7 +783,7 @@ else                                            → TC (오프라인 승인)</co
         `
     },
     {
-        id: 24,
+        id: 25,
         title: "PCI PTS: 결제 단말기 물리·논리 보안 요구사항 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -879,7 +900,7 @@ PIN Block: 04 12 71 98 76 FE DC BA  ← XOR 결과, 3DES/AES로 암호화 전송
         `
     },
     {
-        id: 26,
+        id: 27,
         title: "CSTS 소프트웨어 테스트 자료 정리",
         category: "sw",
         categoryKo: "S/W & 결제 플랫폼",
