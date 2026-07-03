@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antigravity IDE 슬라이드 덱</title>
+    <style>
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 500;
+        src: url("./assets/fonts/Paperlogy-5Medium.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 600;
+        src: url("./assets/fonts/Paperlogy-6SemiBold.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 700;
+        src: url("./assets/fonts/Paperlogy-7Bold.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "Paperlogy";
+        font-style: normal;
+        font-weight: 800;
+        src: url("./assets/fonts/Paperlogy-8ExtraBold.woff2") format("woff2");
+      }
+
+      :root {
+        --bg: #09181c;
+        --bg-soft: #10272c;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-strong: rgba(255, 255, 255, 0.1);
+        --border: rgba(255, 255, 255, 0.12);
+        --accent: #24c3b5;
+        --accent-soft: #8fe7dc;
+        --text: #eef8f7;
+        --text-dim: rgba(238, 248, 247, 0.72);
+        --text-meta: rgba(238, 248, 247, 0.58);
+        --shadow: rgba(0, 0, 0, 0.28) 0 18px 48px;
+        --slide-available-height: 720px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background:
+          radial-gradient(circle at top left, rgba(36, 195, 181, 0.16), transparent 26%),
+          linear-gradient(180deg, #08161a 0%, #0b1d22 100%);
+        color: var(--text);
+        font-family: "Paperlogy", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      .page {
+        width: min(1760px, calc(100vw - 40px));
+        height: 100vh;
+        margin: 0 auto;
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .deck {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slide-shell {
+        display: none;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        gap: 12px;
+        opacity: 0;
+        transform: translateX(24px);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+
+      .slide-shell.active {
+        display: grid;
+        grid-template-rows: 1fr;
+        align-items: stretch;
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .slide-meta {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 8px;
+        color: var(--text-meta);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .slide-meta .type {
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        letter-spacing: 0.08em;
+      }
+
+      .slide-frame {
+        position: relative;
+        width: min(100%, calc(var(--slide-available-height) * 16 / 9));
+        max-width: 100%;
+        max-height: var(--slide-available-height);
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 24px;
+        background: #0b2024;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: rgba(0, 0, 0, 0.35) 0 20px 60px;
+        container-type: inline-size;
+        align-self: center;
+        justify-self: center;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        display: flex;
+        flex-direction: column;
+        padding: 122px 140px 132px;
+        overflow: hidden;
+        transform-origin: top left;
+        transform: scale(calc(100cqw / 1920px));
+        background:
+          radial-gradient(circle at top left, rgba(36, 195, 181, 0.18), transparent 30%),
+          linear-gradient(160deg, #093941 0%, #072b31 48%, #04181c 100%);
+        color: var(--text);
+      }
+
+      .scene::before {
+        content: "";
+        position: absolute;
+        inset: 28px;
+        border-radius: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent-soft);
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 6px rgba(36, 195, 181, 0.12);
+      }
+
+      .scene-title {
+        margin-top: 26px;
+        max-width: 1240px;
+        font-size: 86px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        word-break: keep-all;
+      }
+
+      .scene-subtitle {
+        margin-top: 18px;
+        max-width: 1100px;
+        font-size: 34px;
+        line-height: 1.5;
+        color: var(--text-dim);
+        word-break: keep-all;
+      }
+
+      .title-image .image-frame {
+        position: relative;
+        margin-top: 36px;
+        flex: 1;
+        width: 100%;
+        max-height: 560px;
+        align-self: center;
+        padding: 20px;
+        border-radius: 30px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .title-image .image-frame img {
+        width: 100%;
+        height: 100%;
+        max-height: 520px;
+        object-fit: contain;
+        border-radius: 18px;
+        display: block;
+        background: rgba(0, 0, 0, 0.16);
+      }
+
+      .title-bullets .bullets {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 26px;
+        margin-top: 56px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .title-bullets .bullets li {
+        position: relative;
+        min-height: 180px;
+        padding: 34px 34px 34px 42px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: var(--shadow);
+      }
+
+      .title-bullets .bullets li::before {
+        content: "";
+        position: absolute;
+        top: 38px;
+        left: 22px;
+        width: 6px;
+        height: calc(100% - 76px);
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--accent), rgba(36, 195, 181, 0.18));
+      }
+
+      .bullet-label {
+        display: block;
+        margin-bottom: 16px;
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--accent-soft);
+      }
+
+      .bullet-text {
+        display: block;
+        font-size: 28px;
+        line-height: 1.55;
+        color: var(--text-dim);
+        word-break: keep-all;
+      }
+
+      .brand {
+        position: absolute;
+        left: 140px;
+        bottom: 52px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .brand-text,
+      .slide-num {
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.24em;
+        color: var(--text-meta);
+        text-transform: uppercase;
+      }
+
+      .slide-num {
+        position: absolute;
+        right: 140px;
+        bottom: 52px;
+      }
+
+      .slide-num .skill {
+        display: inline-block;
+        margin-right: 10px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        font-size: 14px;
+        letter-spacing: 0.1em;
+      }
+
+      .slide-num .sep {
+        margin: 0 8px;
+      }
+
+      @media (max-width: 900px) {
+        .page {
+          width: min(100vw - 20px, 1760px);
+          padding: 10px 0;
+        }
+
+        .slide-meta {
+          padding: 0 2px;
+          font-size: 11px;
+          letter-spacing: 0.12em;
+        }
+
+        .slide-frame {
+          border-radius: 18px;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .page {
+          width: auto;
+          margin: 0;
+          padding: 0;
+        }
+
+        .slide-meta {
+          display: none;
+        }
+
+        .deck {
+          min-height: auto;
+        }
+
+        .slide-shell {
+          display: flex !important;
+          opacity: 1 !important;
+          transform: none !important;
+          break-after: page;
+        }
+
+        .slide-frame {
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <main class="deck">
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 01</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">INTRO</div>
+              <div class="scene-title">Antigravity IDE 도입 흐름</div>
+              <div class="scene-subtitle">검색부터 설치, 첫 실행, Agent 사용 예시</div>
+              <div class="image-frame">
+                <img src="./assets/anti_1.png" alt="Google에서 antigravity를 검색한 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>1<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 02</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">STEP 01</div>
+              <div class="scene-title">제품 메뉴에서 IDE 항목 선택</div>
+              <div class="scene-subtitle">Google Antigravity 사이트의 Products 메뉴에서 Antigravity IDE로 진입</div>
+              <div class="image-frame">
+                <img src="./assets/anti_2.png" alt="Products 메뉴에서 Antigravity IDE를 선택한 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>2<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 03</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">STEP 02</div>
+              <div class="scene-title">다운로드 페이지로 이동</div>
+              <div class="scene-subtitle">IDE 소개 페이지에서 Download 버튼을 눌러 설치 파일 선택</div>
+              <div class="image-frame">
+                <img src="./assets/anti_3.png" alt="Antigravity IDE 소개 페이지의 다운로드 버튼" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>3<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 04</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">STEP 03</div>
+              <div class="scene-title">설치 파일 선택</div>
+              <div class="scene-subtitle">사용 중인 환경에 맞는 설치 파일을 선택하고, 여기서는 Windows x64를 기준으로 진행</div>
+              <div class="image-frame">
+                <img src="./assets/anti_4.png" alt="Windows x64 다운로드 버튼이 강조된 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>4<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 05</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">STEP 04</div>
+              <div class="scene-title">설치 마법사 확인 후 진행</div>
+              <div class="scene-subtitle">약관 동의와 설치 옵션을 확인한 뒤 다음 단계로 넘어가면 기본 설치 완료</div>
+              <div class="image-frame">
+                <img src="./assets/anti_5.png" alt="설치 마법사의 약관 동의 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>5<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 06</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">STEP 05</div>
+              <div class="scene-title">앱 실행 후 첫 화면</div>
+              <div class="scene-subtitle">처음 열면 빈 작업 공간과 Agent 패널이 함께 보입니다. 여기서 폴더를 열고 작업을 시작합니다.</div>
+              <div class="image-frame">
+                <img src="./assets/anti_6.png" alt="Antigravity IDE 첫 실행 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>6<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 07</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">STEP 06</div>
+              <div class="scene-title">프로젝트 폴더 열기</div>
+              <div class="scene-subtitle">Open Folder를 눌러 작업할 저장소를 연결하면 작업 가능한 상태가 됩니다.</div>
+              <div class="image-frame">
+                <img src="./assets/anti_7.png" alt="프로젝트 폴더 선택 대화상자" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>7<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 08</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">LAYOUT</div>
+              <div class="scene-title">Antigravity IDE 화면 구성</div>
+              <div class="scene-subtitle">전체 작업 화면에서 Explorer, Editor, Terminal, Agent 패널이 어떤 배치로 연결되는지 한눈에 보여주는 장면입니다.</div>
+              <div class="image-frame">
+                <img src="./assets/anti_main.png" alt="Antigravity IDE 전체 화면 구성" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>8<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 09</span><span class="type">title-bullets</span></div>
+          <div class="slide-frame">
+            <div class="scene title-bullets">
+              <div class="eyebrow">LAYOUT</div>
+              <div class="scene-title">Antigravity IDE 화면 구성</div>
+              <div class="scene-subtitle">기본 작업 흐름은 네 영역으로 나뉩니다. 파일 탐색, 코드 편집, 명령 실행, Agent 협업이 한 화면에서 이어집니다.</div>
+              <ul class="bullets">
+                <li>
+                  <span class="bullet-label">Explorer</span>
+                  <span class="bullet-text">프로젝트 폴더와 파일 구조를 확인하는 영역입니다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">Editor</span>
+                  <span class="bullet-text">코드를 읽고 직접 수정하는 중심 영역입니다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">Terminal</span>
+                  <span class="bullet-text">빌드, 실행, Git 명령을 처리하는 공간입니다. 필요하면 Agent가 명령 실행 결과를 바탕으로 후속 작업을 이어갑니다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">Agent Panel</span>
+                  <span class="bullet-text">자연어로 작업을 요청하는 영역입니다. 코드 설명, 수정, 오류 분석, 실행 결과 해석까지 연결합니다.</span>
+                </li>
+              </ul>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-bullets</span>9<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 10</span><span class="type">title-bullets</span></div>
+          <div class="slide-frame">
+            <div class="scene title-bullets">
+              <div class="eyebrow">FEATURES</div>
+              <div class="scene-title">Antigravity IDE의 기본 기능</div>
+              <div class="scene-subtitle">에디터 기능과 Agent 기능이 분리되지 않고 한 흐름으로 이어지는 점이 핵심</div>
+              <ul class="bullets">
+                <li>
+                  <span class="bullet-label">코드 자동완성</span>
+                  <span class="bullet-text">작성 중인 코드의 다음 맥락을 제안해 반복 입력 시간을 줄입니다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">자연어 코드 명령</span>
+                  <span class="bullet-text">“이 함수에 예외 처리 추가해줘”처럼 자연어로 수정 요청을 전달할 수 있습니다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">Agent 기반 작업</span>
+                  <span class="bullet-text">프로젝트 구조 분석, 특정 파일 설명, 오류 원인 파악, 수정 방향 제안을 함께 처리합니다.</span>
+                </li>
+                <li>
+                  <span class="bullet-label">확장 가능성</span>
+                  <span class="bullet-text">터미널과 저장소 작업을 묶어 IDE 안에서 개발 흐름을 계속 이어갈 수 있습니다.</span>
+                </li>
+              </ul>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-bullets</span>10<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 11</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">PRACTICE</div>
+              <div class="scene-title">Agent에게 작업을 요청하는 방법</div>
+              <div class="scene-subtitle">Agent 패널에 자연어로 지시를 입력하면, IDE 맥락을 가진 상태로 후속 작업을 이어갑니다.</div>
+              <div class="image-frame">
+                <img src="./assets/anti_8.png" alt="Agent 패널에 요청 문장을 입력한 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>11<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide-shell">
+          <div class="slide-meta"><span>Slide 12</span><span class="type">title-image</span></div>
+          <div class="slide-frame">
+            <div class="scene title-image">
+              <div class="eyebrow">RESULT</div>
+              <div class="scene-title">실행 결과를 다시 IDE 안에서 확인</div>
+              <div class="scene-subtitle">요청 결과는 Agent 패널의 응답과 Explorer의 파일 변화로 바로 확인할 수 있어 다음 지시로 자연스럽게 이어집니다.</div>
+              <div class="image-frame">
+                <img src="./assets/anti_9.png" alt="Agent 작업 결과가 반영된 화면" />
+              </div>
+              <div class="brand"><span class="brand-dot"></span><span class="brand-text">Antigravity IDE</span></div>
+              <div class="slide-num"><span class="skill">title-image</span>12<span class="sep">/</span>12</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const deck = document.querySelector(".deck");
+        const slides = Array.from(document.querySelectorAll(".slide-shell"));
+        let active = 0;
+
+        function updateViewportMetrics() {
+          const deckHeight = deck ? deck.clientHeight : window.innerHeight;
+          const available = Math.max(220, deckHeight);
+          root.style.setProperty("--slide-available-height", `${available}px`);
+        }
+
+        function render(index) {
+          active = Math.max(0, Math.min(slides.length - 1, index));
+          slides.forEach((slide, i) => slide.classList.toggle("active", i === active));
+          updateViewportMetrics();
+        }
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowLeft") {
+            render(active - 1);
+            event.preventDefault();
+          }
+          if (event.key === "ArrowRight" || event.key === " ") {
+            render(active + 1);
+            event.preventDefault();
+          }
+        });
+
+        window.addEventListener("resize", updateViewportMetrics);
+
+        render(0);
+      })();
+    </script>
+  </body>
+</html>

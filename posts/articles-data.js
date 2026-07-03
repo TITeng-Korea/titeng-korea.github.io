@@ -337,6 +337,27 @@ git revert &lt;commit-hash&gt;</code></pre>
     },
     {
         id: 19,
+        title: "Antigravity IDE 기본 기능 및 Agent 실습",
+        category: "report",
+        categoryKo: "AI 엔지니어링",
+        badgeClass: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200 dark:border-sky-900",
+        author: "심현진 엔지니어 (모바일개발팀)",
+        date: "2026.07.03",
+        readTime: "읽는 시간 6분",
+        summary: "Antigravity IDE 설치 준비부터 권한 설정, 샘플 저장소 연결, 첫 Agent 실습과 결과 검토까지 한 흐름으로 따라갈 수 있도록 정리한 입문용 자료입니다.",
+        tags: ["AI Coding", "Antigravity", "IDE", "Agent"],
+        content: `
+            <h3>리포트 개요</h3>
+            <p>이 자료는 Antigravity IDE를 처음 사용하는 사용자가 설치부터 첫 실습까지 한 번에 따라갈 수 있도록 구성한 입문 가이드입니다. 단순히 화면을 둘러보는 수준이 아니라, 저장소를 열고 에이전트에게 작은 작업을 맡긴 뒤 결과를 검토하는 기본 루틴까지 포함합니다.</p>
+
+            <a href="./ai-coding/antigravity_v2.html" target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-black text-white transition hover:bg-primary-700">
+                <span>슬라이드 열기</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </a>
+        `
+    },
+    {
+        id: 20,
         title: "코덱스 플러그인 사용과 CLI 코딩",
         category: "report",
         categoryKo: "AI 엔지니어링",
@@ -382,7 +403,7 @@ git revert &lt;commit-hash&gt;</code></pre>
         `
     },
     {
-        id: 20,
+        id: 21,
         title: "VISA Kernel 거래 흐름 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -465,7 +486,7 @@ bool EmvTranProc(BYTE Cmd_code, BYTE *pCmd, UINT nCmdlen, BYTE *pRsp, UINT *nRsp
         `
     },
     {
-        id: 21,
+        id: 22,
         title: "AMEX Kernel 거래 흐름 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -623,7 +644,7 @@ else                                            → TC (오프라인 승인)</co
         `
     },
     {
-        id: 22,
+        id: 23,
         title: "Mastercard Kernel 거래 흐름 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -741,7 +762,7 @@ else                                            → TC (오프라인 승인)</co
         `
     },
     {
-        id: 23,
+        id: 24,
         title: "PCI PTS: 결제 단말기 물리·논리 보안 요구사항 완전 분석",
         category: "security",
         categoryKo: "보안 및 인증 규격",
@@ -858,7 +879,7 @@ PIN Block: 04 12 71 98 76 FE DC BA  ← XOR 결과, 3DES/AES로 암호화 전송
         `
     },
     {
-        id: 25,
+        id: 26,
         title: "CSTS 소프트웨어 테스트 자료 정리",
         category: "sw",
         categoryKo: "S/W & 결제 플랫폼",
