@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discover D-PAS Kernel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#141a2b,#e8ecf6);--mute:light-dark(#566079,#a9b3cc);--line:light-dark(#dde2ec,#243256);--acc:light-dark(#c4104f,#ff5c93);--accbg:light-dark(#fdeef3,#2a0f22);--band:light-dark(#f3f5f9,#0d1834);--head:light-dark(#0b1f4b,#e8ecf6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(3vw,16px)}
+.band.alt{background:var(--band)}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2{font-family:"Red Hat Display","Noto Sans KR",sans-serif;font-weight:700;line-height:1.12;letter-spacing:-.01em;margin:0;color:var(--head)}
+h1{font-size:clamp(34px,4.2vw,56px)}
+h2{font-size:clamp(26px,2.6vw,36px);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--head)}
+h3{font-size:19px;margin:44px 0 12px;color:var(--head)}
+h2+p,h2+div h3:first-child,h2+.grid2>div:first-child>h3:first-child,h2+.stackcol>div:first-child>h3:first-child{margin-top:16px}
+p{margin:0 0 14px;max-width:85ch;line-height:1.7}
+.lead{font-size:clamp(18px,1.5vw,20px);color:var(--ink);max-width:75ch;margin-top:16px;line-height:1.65}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(3vw,16px);align-items:center}
+/* 발표 화면용: 넓은 화면에서 전체를 크게 (좁은 화면은 그대로) */
+@media(min-width:1100px){body{zoom:1.25}.wrap{max-width:1240px}}
+@media(min-width:900px) and (max-width:1099.98px){body{zoom:1.1}}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:10px 14px;border-radius:8px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--accbg);outline:none}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:28px}
+.key div{border-top:4px solid var(--acc);padding-top:10px}
+.key b{display:block;font-family:"Red Hat Display","Noto Sans KR",sans-serif;font-size:28px;line-height:1.15;font-weight:700}
+.key span{color:var(--mute);font-size:15px}
+.fig{margin-top:28px;overflow-x:auto}
+.fig svg{width:100%;min-width:900px;height:auto;display:block}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16.5px;margin:8px 0 10px;line-height:1.65}
+th{text-align:left;font-weight:600;background:var(--band);border-bottom:2px solid var(--head);padding:11px 14px;white-space:nowrap;font-size:14.5px;color:var(--head)}
+.alt th{background:var(--bg)}
+td{border-bottom:1px solid var(--line);padding:13px 14px;vertical-align:top}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--band) 55%,transparent)}
+td br{content:"";display:block;margin-top:7px}
+td:first-child{font-weight:600}
+td.c{white-space:nowrap;font:14px/1.6 ui-monospace,Consolas,monospace}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.m{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tag.a{background:var(--accbg);color:var(--acc);border-color:var(--acc)}
+.new td:first-child{color:var(--acc)}
+code{font:15px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:break-word;word-break:keep-all}
+.note{color:var(--mute);font-size:15px;line-height:1.65}
+.grid2{display:block}
+.grid2>div+div{margin-top:32px}
+.stackcol>div+div{margin-top:32px}
+ol.sum{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;counter-reset:s}
+ol.sum li{background:var(--band);border:1px solid var(--line);border-radius:4px;padding:14px 16px 14px 52px;position:relative;counter-increment:s}
+ol.sum li::before{content:counter(s);position:absolute;left:16px;top:13px;width:24px;height:24px;border:1.5px solid var(--acc);color:var(--acc);font-weight:600;text-align:center;line-height:21px;font-size:14px}
+ol.sum b{display:block}
+td.s{font-weight:600;color:var(--acc)}
+.doc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:18px;border:1px solid var(--line);font-size:14px}
+.doc div{padding:8px 12px;border-right:1px solid var(--line)}
+.doc span{display:block;color:var(--mute);font-size:12px}
+.eyebrow{font-size:14px;color:var(--mute);margin:0 0 10px}
+ul.check{list-style:none;padding:0;margin:8px 0}
+ul.check li{padding:12px 0 12px 32px;line-height:1.65;border-bottom:1px solid var(--line);position:relative}
+ul.check li::before{content:"";position:absolute;left:0;top:12px;width:18px;height:18px;border:2px solid var(--acc);border-radius:4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--mute)}.stack td:empty{display:none}}
+.feat{border:1px solid var(--line);border-left:4px solid var(--acc);padding:18px 22px;margin:18px 0}.feat .fh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.feat .fh b{font-family:"Red Hat Display","Noto Sans KR",sans-serif;font-size:21px;color:var(--head)}.feat .fh span{color:var(--mute);font-size:14px}.feat p.fd{margin:8px 0 4px;font-size:17.5px}.feat p.fs{margin:0 0 4px;color:var(--mute);font-size:15px}.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}@media(max-width:900px){.fg{grid-template-columns:1fr}}.fg>div{background:var(--band);padding:12px 16px;border-radius:4px}.fg h4{margin:0 0 8px;font-size:14.5px;color:var(--acc);letter-spacing:.02em}.fg ul{margin:0;padding-left:18px;font-size:16px;line-height:1.6}.fg li+li{margin-top:5px}
+.roles{display:grid;grid-template-columns:150px 1fr 1fr;gap:8px 12px;margin-top:12px}.roles .rh{font-weight:700;color:var(--head);font-size:16px;padding:0 4px 4px;border-bottom:2px solid var(--head)}.roles .rh span{font-weight:400;color:var(--mute);font-size:13.5px;margin-left:6px}.roles .rl{font-weight:700;color:var(--head);padding:12px 4px;border-left:4px solid var(--acc);padding-left:12px}.roles .rc{background:var(--band);padding:10px 16px;border-radius:4px}.roles ul{margin:0;padding-left:18px;font-size:16px;line-height:1.6}.roles li+li{margin-top:4px}@media(max-width:900px){.roles{grid-template-columns:1fr}.roles .rh:first-child{display:none}}.onf{padding:14px 20px;margin:12px 0}.onf .fg{margin-top:10px}.onf .fg p+p{margin-top:6px}.onf .fg p{margin:0;font-size:16px;line-height:1.6}.sdk{font-size:13.5px!important;padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-weight:600}.sdk.need{background:var(--acc);color:#fff!important;border-color:var(--acc)}.sdk.ttq{background:var(--accbg);color:var(--acc)!important;border-color:var(--acc)}.sdk.no{color:var(--mute)}
+.cmd{border-left:4px solid var(--line);padding:12px 18px;margin:10px 0}.cmd.new{border-left-color:var(--acc)}.cmd .fh em{font-style:normal;font-weight:700;color:var(--acc);font-size:15px;min-width:1.4em}.cmd .fh b{font-size:18.5px}.cmd .fh code{font-size:14px;background:var(--band);padding:2px 8px;border-radius:4px}.cmd .fh span{margin-left:auto}.cmd .fg{margin-top:10px}.fg.two{grid-template-columns:repeat(2,1fr)}@media(max-width:900px){.fg.two{grid-template-columns:1fr}}p.phase{font-weight:700;color:var(--head);margin:26px 0 6px;font-size:16px;letter-spacing:.02em}
+.fns{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}@media(max-width:900px){.fns{grid-template-columns:1fr}}.fn{border:1px solid var(--line);border-left:4px solid var(--line);padding:12px 16px}.fn.ics{border-left-color:var(--acc)}
+.feat.old{border-left-color:var(--line)}.fn b{display:block;font-size:17px;color:var(--head)}.fn .tags{margin:6px 0 8px;display:flex;gap:6px;flex-wrap:wrap}.fn p{margin:0;font-size:16px;line-height:1.6}
+.bxg1,.bxg2,.bxg3{display:grid;gap:12px;margin-top:10px}.bxg2{grid-template-columns:repeat(2,1fr)}.bxg3{grid-template-columns:repeat(3,1fr)}@media(max-width:1000px){.bxg3{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.bxg2,.bxg3{grid-template-columns:1fr}}.fn p+p{margin-top:6px}.fn p.sub{color:var(--acc);font-weight:600;margin:4px 0 6px}.fn .bh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.fn .bh b{display:inline}.fn code{font-size:13.5px;background:var(--band);padding:1px 7px;border-radius:4px}.fn .mute{color:var(--mute);font-size:13.5px}.fn .tags{margin:8px 0 0}.badge{display:inline-block;font-size:13px;font-weight:600;padding:1px 10px;border-radius:99px;border:1px solid var(--line);margin-left:auto}.badge.y{background:var(--acc);color:#fff;border-color:var(--acc)}.badge.n{color:var(--mute)}.badge.q{background:var(--accbg);color:var(--acc);border-color:var(--acc)}.badge.t{margin-left:0;background:var(--band)}.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.cmp2>div{background:var(--band);padding:10px 14px;border-radius:4px}.cmp2 h4{margin:0 0 4px;font-size:14px;color:var(--acc)}@media(max-width:700px){.cmp2{grid-template-columns:1fr}}.fn.step{border-left-color:var(--head)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>D-PAS Connect 비접촉 단말 사양 정리</h1>
+<p class="meta">비접촉 리더 D-PAS 커널 구현과 인증 준비 · 2026-12-18 · 공개용 요약본</p>
+<div class="fig">
+<svg viewBox="0 0 1400 470" role="img" aria-label="D-PAS 비접촉 거래 흐름">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+<g font-family="Red Hat Text, Noto Sans KR, sans-serif" font-size="17">
+<rect x="0" y="0" width="1400" height="120" rx="10" fill="var(--band)"/>
+<text x="1384" y="28" text-anchor="end" font-weight="600" fill="var(--ink)">1차 탭: 카드가 필드에 있음</text>
+<rect x="0" y="175" width="1400" height="120" rx="10" fill="var(--band)"/>
+<text x="1384" y="203" text-anchor="end" font-weight="600" fill="var(--ink)">카드를 뗀 뒤 단말 처리</text>
+<rect x="0" y="350" width="1400" height="120" rx="10" fill="var(--band)"/>
+<text x="1384" y="378" text-anchor="end" font-weight="600" fill="var(--ink)">Second presentment (조건부)</text>
+</g>
+<g id="boxes" font-family="Red Hat Text, Noto Sans KR, sans-serif"></g>
+<g fill="none" stroke="var(--mute)" stroke-width="1.6">
+<path d="M1255 104V140H120V213" marker-end="url(#ar)"/>
+<path d="M1275 279V315H170V388" marker-end="url(#ar)"/>
+</g>
+<text x="700" y="160" text-anchor="middle" font-size="15" fill="var(--mute)" font-family="Red Hat Text, Noto Sans KR, sans-serif">카드 제거</text>
+<text x="740" y="335" text-anchor="middle" font-size="15" fill="var(--mute)" font-family="Red Hat Text, Noto Sans KR, sans-serif">Issuer Script 또는 Data Storage 쓰기가 있으면 재탭</text>
+</svg>
+</div>
+<p class="note">강조 박스 = D-PAS에만 있는 처리</p>
+</div>
+</header>
+
+<nav><div class="scroll">
+<a href="#basic">1. 개요</a><a href="#ics">2. ICS 항목</a><a href="#card">3. 카드 통신·고유 기능</a><a href="#func">4. 기능 요구사항</a><a href="#conf">5. 단말 설정</a><a href="#sim">6. SDK 설계</a><a href="#cert">7. 인증 절차</a><a href="#gloss">8. 용어 정의</a>
+</div></nav>
+
+<section class="band" id="basic"><div class="wrap">
+<h2>1. 개요</h2>
+<p>D-PAS Connect는 Discover의 EMV 결제 애플리케이션이다. 이 문서의 대상은 비접촉 단말 애플리케이션의 구현과 기능 인증이다. D-PAS의 고유 기능은 대부분 <b>Acquirer option</b>, 즉 단말에 반드시 구현하고 사용 여부만 매입사가 고르는 항목이다. 실제로 고를 수 있는 것은 CVM 일부, 거래 유형, 단말 유형, Extended Selection 정도다.</p>
+<h3>1.1 요약</h3>
+<ol class="sum">
+<li><b>커널: 신규 기능 5종 구현</b>Issuer Update, Data Storage, Extended Logging, Deferred Authorization, Tearing Recovery를 새로 구현한다.</li>
+<li><b>SDK: 기존 인증용 SDK 구조 준용</b>Discover는 설정 파일을 주지 않는다. 시험 설정 세트를 SDK 설정 파일 양식으로 옮겨 쓴다.</li>
+<li><b>인증: ICS 승인 → 기능 시험 → LoA</b>EMVCo L1 승인이 먼저 있어야 한다. ICS를 승인받은 뒤 인증 시험소에서 기능 시험을 받는다.</li>
+</ol>
+<h3>1.2 기본 정보</h3>
+<div class="bxg2"><div class="fn"><b>AID / RID</b><p><code>A0000001523010</code> / <code>A000000152</code></p></div><div class="fn"><b>Contactless Mode</b><p>D-PAS EMV 모드만 사용(Magnetic stripe 모드 없음)</p></div><div class="fn"><b>Initiate Application Processing</b><p>GPO 응답 하나에 최종 암호문까지 온다(GENERATE AC 미사용)</p></div><div class="fn"><b>Offline Data Authentication</b><p>CDA만 사용(SDA·DDA 미지원)</p></div><div class="fn"><b>Transaction Timing</b><p>카드 교환 전체에 시간 제한이 있다. Extended Logging·Tearing 처리도 이 시간 안에 포함된다</p></div><div class="fn"><b>인증</b><p>기능 시험(Functional Evaluation)만 받는다. 보안 평가는 카드·모바일 대상. 선행 조건은 EMVCo 비접촉 단말 L1 승인</p></div></div>
+</div></section>
+
+<section class="band alt" id="ics"><div class="wrap">
+<h2>2. ICS 터미널 구현 항목: 필수 8개, 선언 12개</h2>
+<p>ICS(Implementation Conformance Statement)의 터미널 구현 항목은 20개 질문이다. <b>Yes 칸만 있는 8개는 필수 구현</b>이고, <b>Yes / No를 고르는 12개는 선언한 대로 구현</b>한다. Yes로 선언한 기능은 모두 시험 범위에 들어간다.</p>
+<h3>2.1 필수 구현 항목 (8개)</h3>
+<p class="note">왼쪽 색 띠 = 이번 D-PAS 때문에 새로 구현하는 것, 회색 = 기존 EMV 커널에 이미 있는 것.</p>
+<div class="bxg1"><div class="fn"><b>CDCVM</b><p class="sub">휴대폰에서 끝낸 본인 확인을 인정</p><p>휴대폰에서 생체인증·비밀번호로 본인 확인을 끝내고 태그하는 방식. 단말은 지원을 알리고 카드가 준 수행·실패 결과를 확인한다. 성공이면 PIN·서명을 받지 않고, 실패면 카드가 허용하는 경우 서명이나 No CVM으로 넘어가고, 그것도 안 되면 다른 카드를 요청한다.</p></div><div class="fn"><b>Exception List</b><p class="sub">블랙리스트 카드 걸러내기</p><p>단말이 블랙리스트 PAN 목록을 저장해 두고, 카드의 PAN이 목록에 있으면 TVR에 표시하고 단말 판정에서 바로 거절한다.</p></div><div class="fn"><b>ODA for online Authorizations</b><p class="sub">온라인 거래에도 카드 서명(CDA) 검증</p><p>온라인 승인을 요청하는 거래에도 카드가 CDA 서명을 붙이고, 단말은 CAPK → Issuer 공개키 → ICC 공개키 순으로 복원해 서명을 검증한 뒤 온라인 요청을 보낸다.</p></div><div class="fn ics"><b>Issuer Update</b><p class="sub">발급사가 보낸 카드 명령을 재탭 때 전달</p><p>온라인 응답의 Issuer Script를 재탭 때 카드에 전달하고 결과를 TVR·TSI에 남긴다. 승인·거절과 관계없이 처리한다. 상세는 <a href="#feat">3.3</a>.</p></div><div class="fn ics"><b>Data Storage</b><p class="sub">카드 안 저장 공간 읽기·쓰기</p><p>카드의 데이터 칸을 읽고, 1차 탭 처리 명령이나 재탭 때 쓴다. 상세는 <a href="#feat">3.3</a>.</p></div><div class="fn ics"><b>Extended Logging</b><p class="sub">단말이 만든 기록을 카드에 남기기</p><p>GPO 데이터 뒤에 가맹점 데이터를 붙여 카드 거래 로그에 남긴다. 상세는 <a href="#feat">3.3</a>.</p></div><div class="fn ics"><b>Deferred Authorization</b><p class="sub">먼저 승인하고 온라인 승인은 나중에</p><p>카드에서 온라인 암호문을 받고 CDA가 성공하면 먼저 승인하고, 승인 요청은 나중에 보낸다. 상세는 <a href="#feat">3.3</a>.</p></div><div class="fn ics"><b>Tearing Recovery</b><p class="sub">끊긴 거래를 같은 카드 재탭으로 이어서 처리</p><p>카드가 일찍 떨어져 끊긴 거래를 같은 카드 재탭 때 이어서 처리한다. 상세는 <a href="#feat">3.3</a>.</p></div></div>
+<h3>2.2 선언 항목 (Yes / No, 12개)</h3>
+<div class="bxg3"><div class="fn"><div class="bh"><b>Extended Selection</b><span class="badge y">Yes</span></div><p>PPSE 응답의 추가 선택 값을 AID 뒤에 붙여 SELECT. 고객사가 안 쓰면 설정으로 끔</p></div><div class="fn"><div class="bh"><b>Online PIN</b><span class="badge y">Yes</span></div><p>PIN 입력·암호화, 온라인 요청에 포함</p></div><div class="fn"><div class="bh"><b>Signature</b><span class="badge y">Yes</span></div><p>승인 후 서명 처리</p></div><div class="fn"><div class="bh"><b>No CVM</b><span class="badge y">Yes</span></div><p>CVM 한도 미만 거래</p></div><div class="fn"><div class="bh"><b>Cash</b><span class="badge y">Yes</span></div><p>현금 거래(9C = 01)</p></div><div class="fn"><div class="bh"><b>Purchase</b><span class="badge y">Yes</span></div><p>구매 거래(9C = 00)</p></div><div class="fn"><div class="bh"><b>Purchase with Cashback</b><span class="badge y">Yes</span></div><p>9C = 09, Amount, Other(9F03) 처리</p></div><div class="fn"><div class="bh"><b>Refund</b><span class="badge y">Yes</span></div><p>환불 거래(9C = 20)</p></div><div class="fn"><div class="bh"><b>Offline only configuration</b><span class="badge n">No</span></div><p>오프라인 전용 단말 구성</p></div><div class="fn"><div class="bh"><b>Online only configuration</b><span class="badge n">No</span></div><p>온라인 전용 단말 구성</p></div><div class="fn"><div class="bh"><b>Both Offline and Online configuration</b><span class="badge y">Yes</span></div><p>CAPK·CDA·Online Processing·Issuer Update Processing 포함</p></div><div class="fn"><div class="bh"><b>Configured as an ATM</b><span class="badge y">Yes</span></div><p>무인 ATM 인출 시나리오(9C = 01, Amount, Other = 0)</p></div></div>
+</div></section>
+
+<section class="band" id="card"><div class="wrap">
+<h2>3. 카드 통신과 D-PAS 고유 기능</h2>
+<p>카드와 주고받는 명령은 모두 리더 펌웨어(D-PAS 커널)가 처리하고, SDK는 리더 설정, 거래 요청, 호스트(발급사) 응답, 화면 표시를 맡는다. D-PAS 고유 기능은 펌웨어에 모두 구현하되, 실제로 동작하는지는 <b>단말 설정 플래그</b>와 <b>카드 지원 표시</b>가 함께 정한다.</p>
+<h3>3.1 카드와 주고받는 명령 (펌웨어 ↔ 카드)</h3>
+<p>D-PAS는 GPO 응답 하나에 최종 암호문까지 오므로 GENERATE AC가 없다. 1차 탭에서 카드와의 통신은 READ RECORD로 끝나고, 이후 판단(CDA·CVM·단말 판정)은 카드 없이 리더가 한다.</p>
+<p class="phase">1차 탭</p>
+<div class="feat cmd"><div class="fh"><em>1</em><b>SELECT PPSE</b><span>항상</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>"2PAY.SYS.DDF01"</li></ul></div><div><h4>카드 → 단말</h4><ul><li>후보 AID, 우선순위, Kernel ID</li></ul></div></div></div>
+<div class="feat cmd"><div class="fh"><em>2</em><b>SELECT AID</b><span>항상</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>선택한 AID</li></ul></div><div><h4>카드 → 단말</h4><ul><li>PDOL, Application Label, 표시 정보</li><li>카드의 D-PAS 기능 지원 정보</li></ul></div></div></div>
+<div class="feat cmd new"><div class="fh"><em>3</em><b>GET DATA</b><span>Data Storage 켜짐</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>없음</li></ul></div><div><h4>카드 → 단말</h4><ul><li>카드에 할당된 데이터 칸 목록</li></ul></div></div></div>
+<div class="feat cmd new"><div class="fh"><em>4</em><b>READ RECORD (데이터 칸)</b><span>설정한 목록에 있는 칸</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>칸 레코드 번호</li></ul></div><div><h4>카드 → 단말</h4><ul><li>데이터 칸 내용</li></ul></div></div></div>
+<div class="feat cmd"><div class="fh"><em>5</em><b>GPO / DATA GPO / RESUME GPO</b><span>항상 (DATA GPO = 1차 탭 쓰기, RESUME = Tearing 복구)</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>PDOL 데이터: TTQ, 금액, 국가·통화 코드, 날짜, 거래 종류, Unpredictable Number 등</li><li>Extended Logging이면 가맹점 데이터, DATA GPO면 데이터 칸 쓰기 데이터</li></ul></div><div><h4>카드 → 단말</h4><ul><li>AIP, AFL, ATC, IAD, CID</li><li>암호문 또는 CDA 서명</li></ul></div></div></div>
+<div class="feat cmd"><div class="fh"><em>6</em><b>READ RECORD</b><span>AFL이 있을 때. 끝나면 카드를 떼도 됨</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>AFL이 가리키는 레코드</li></ul></div><div><h4>카드 → 단말</h4><ul><li>PAN, 유효기간, AUC 등</li><li>CDA용 인증서·공개키</li></ul></div></div></div>
+<p class="phase">카드 제거 → CDA·CVM·단말 판정·온라인은 카드 없이 처리</p>
+<p class="phase">2차 탭 (재탭)</p>
+<div class="feat cmd"><div class="fh"><em>7</em><b>SELECT AID</b><span>재탭 시 같은 AID로 앱 선택</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>1차 탭과 같은 AID</li></ul></div><div><h4>카드 → 단말</h4><ul><li>1차 탭과 같음</li></ul></div></div></div>
+<div class="feat cmd new"><div class="fh"><em>8</em><b>Issuer Script 명령</b><span>온라인 응답에 Issuer Script가 있을 때</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>발급사가 만든 명령을 그대로 전달 (MAC 포함)</li><li>APPLICATION BLOCK / UNBLOCK, PUT DATA, UPDATE RECORD 중 지원 명령만</li></ul></div><div><h4>카드 → 단말</h4><ul><li>처리 결과(SW)</li></ul></div></div></div>
+<div class="feat cmd new"><div class="fh"><em>9</em><b>PUT DATA (데이터 칸)</b><span>운영자가 거래 후 쓸 데이터를 줄 때</span></div><div class="fg two"><div><h4>단말 → 카드</h4><ul><li>데이터 칸 새 값</li></ul></div><div><h4>카드 → 단말</h4><ul><li>처리 결과(SW)</li></ul></div></div></div>
+<p class="note">왼쪽 색 띠 = D-PAS 전용 명령 또는 이번에 처음 쓰는 명령. D-PAS에서 지원하지 않는 명령: SDA, DDA, GENERATE AC, CARD BLOCK, PIN CHANGE / UNBLOCK, INTERNAL / EXTERNAL AUTHENTICATE, GET CHALLENGE.</p>
+
+<h3>3.2 펌웨어와 SDK 역할 분담</h3>
+<div class="roles">
+<div class="rh"></div><div class="rh">펌웨어<span>리더 D-PAS 커널</span></div><div class="rh">SDK<span>PC 시험 프로그램</span></div>
+<div class="rl">설정</div><div class="rc"><ul><li>받은 설정과 CAPK를 flash에 저장</li><li>거래마다 저장된 값 적용</li></ul></div><div class="rc"><ul><li>설정 파일을 읽어 설정마다 전송</li><li>CAPK는 시험 전 한 번 전송</li></ul></div>
+<div class="rl">카드 통신</div><div class="rc"><ul><li>3.1의 명령 전부</li><li>PDOL 데이터 조립, TTQ 동적 비트 설정</li><li>응답 파싱</li></ul></div><div class="rc"><ul><li>관여하지 않음</li></ul></div>
+<div class="rl">거래 판단</div><div class="rc"><ul><li>CDA 검증, CVM</li><li>처리 제한 (Exception List 포함)</li><li>단말 판정, 결과(TC·ARQC·AAC) 확정</li></ul></div><div class="rc"><ul><li>금액·거래 종류·날짜 전달</li><li>결과 수신</li></ul></div>
+<div class="rl">D-PAS 고유 기능</div><div class="rc"><ul><li>카드 지원 확인, 기능별 사용 결정</li><li>Data Storage 읽기·쓰기, 운영자 규칙(시험용) 적용</li><li>Extended Logging 데이터 추가, Tearing Log 관리</li></ul></div><div class="rc"><ul><li>기능별 설정 플래그를 설정에 맞게 전송</li><li>결과를 로그로 기록</li></ul></div>
+<div class="rl">온라인</div><div class="rc"><ul><li>ARQC와 거래 데이터를 반환하고 거래 종료</li><li>승인 응답 코드는 받지 않음</li></ul></div><div class="rc"><ul><li>호스트 역할: 승인 응답과 Issuer Script 작성</li><li>승인·거절 판정과 결과 표시 전담</li><li>Issuer Script가 있으면 재탭 때 리더에 전달</li></ul></div>
+<div class="rl">재탭</div><div class="rc"><ul><li>2차 탭에서 Issuer Script 명령·PUT DATA 전달</li><li>TVR·TSI 갱신</li></ul></div><div class="rc"><ul><li>"Please present card again" 표시 후 2차 탭 진행</li><li>TVR·TSI 결과 기록</li></ul></div>
+<div class="rl">화면</div><div class="rc"><ul><li>결과 코드만 반환</li></ul></div><div class="rc"><ul><li>사양서 화면 메시지 표시</li><li>휴대폰 확인 안내 표시 (6.4)</li></ul></div>
+</div>
+<p class="note">운영자 규칙(Data Storage·Extended Logging 시험용 동작)은 펌웨어에 내장하고 SDK는 보내지 않는다. 같은 탭에서 읽은 데이터 칸 값으로 쓸 데이터를 바로 만들어야 하고, 암호 계산이 들어가며, 값이 고정이라 명령으로 보낼 이유가 없다. SDK는 Supported 플래그로 켜고 끄기만 한다.</p>
+
+<h3 id="feat">3.3 D-PAS 고유 기능 상세</h3>
+<div class="feat"><div class="fh"><b>Data Storage</b></div><p class="fd">카드 안의 운영자(교통 사업자·가맹점) 데이터 칸(Data Container)을 거래 중에 읽고 쓴다.</p><p class="fs">칸 종류: 모든 운영자·발급사가 쓰는 칸 / 할당된 운영자·발급사만 쓰는 칸 / 발급사만 쓰는 칸</p><div class="fg"><div><h4>카드 통신</h4><ul><li>SELECT 응답으로 지원 여부 확인</li><li>GET DATA로 칸 목록</li><li>READ RECORD로 칸 내용</li><li>쓰기: 1차 탭 DATA GPO에 첨부, 또는 재탭 PUT DATA</li></ul></div><div><h4>펌웨어</h4><ul><li>설정한 목록에 있는 칸만 읽기</li><li>칸 목록의 해시를 계산해 CDA 서명 안의 값과 비교</li><li>읽기 실패 시 Data Storage만 끄고 거래 계속</li><li>운영자 규칙으로 쓸 데이터와 거래 값 변경 결정(Unpredictable Number는 바꾸지 않음)</li><li>재탭 쓰기는 같은 카드일 때만, 오류면 중단</li></ul></div><div><h4>SDK</h4><ul><li>쓰는 설정에서만 Supported = 1, 읽을 칸 목록 전송</li><li>그 외 설정은 Supported = 0</li><li>읽은 칸·쓰기 결과를 로그로 표시</li></ul></div></div></div>
+<div class="feat"><div class="fh"><b>Extended Logging</b></div><p class="fd">가맹점이 카드의 거래 로그에 데이터를 남긴다. 단말은 보내기만 한다.</p><div class="fg"><div><h4>카드 통신</h4><ul><li>별도 명령 없음</li><li>GPO (또는 RESUME GPO) 데이터 뒤에 첨부</li><li>같은 탭에 데이터 칸 쓰기(DATA GPO)가 있으면 붙이지 않음</li><li>로그는 나중에 전용 단말이 읽음</li></ul></div><div><h4>펌웨어</h4><ul><li>카드 지원 확인</li><li>운영자 규칙으로 보낼 데이터 생성</li><li>CDA 때 카드 식별 정보 일치 확인</li></ul></div><div><h4>SDK</h4><ul><li>쓰는 설정에서만 Supported = 1</li><li>그 외 설정은 Supported = 0</li></ul></div></div></div>
+<div class="feat"><div class="fh"><b>Tearing Recovery</b></div><p class="fd">카드가 일찍 떨어져 끊긴 거래를 같은 카드를 다시 대면 이어서 처리한다.</p><p class="fs">카드가 이전 응답을 그대로 돌려주므로 ATC·누적 한도가 두 번 올라가지 않는다</p><div class="fg"><div><h4>카드 통신</h4><ul><li>재탭 시 RESUME GPO</li><li>GPO 이어하기 / DATA GPO 이어하기</li><li>데이터 일치 → 이전 응답, 불일치 → 새 거래</li></ul></div><div><h4>펌웨어</h4><ul><li>GPO 직전 Tearing Log(AID, 카드 정보, PDOL 데이터) 저장, 탭 사이 유지</li><li>READ RECORD 정상 종료 시 삭제</li><li>재탭 카드가 같으면 저장한 값으로 이어서 요청, 다르면 새 거래</li><li>끊기면 거래를 끊김 결과로 종료</li></ul></div><div><h4>SDK</h4><ul><li>모든 설정에 Supported = 1 명시 전송</li><li>끊김 결과를 받으면 재탭 안내</li><li>재탭용 거래 요청을 다시 전송 (같은 카드면 리더는 저장한 값을 씀)</li></ul></div></div></div>
+<div class="feat"><div class="fh"><b>Deferred Authorization</b></div><p class="fd">실시간 온라인 승인이 안 되는 곳(교통 등)에서 CDA가 성공하면 먼저 승인하고, 승인 요청은 나중에 보낸다.</p><div class="fg"><div><h4>카드 통신</h4><ul><li>일반 거래와 같음</li><li>TTQ로 온라인 암호문(ARQC) 요청</li></ul></div><div><h4>펌웨어</h4><ul><li>플래그가 켜지면 앱 선택 후 온라인 암호문 요청</li><li>온라인으로 가지 않고 단말이 판정: CDA 성공이면 Offline approved, 미수행·실패면 거절</li><li>원래 온라인으로 보낼 경우도 온라인 없이 거절</li></ul></div><div><h4>SDK</h4><ul><li>쓰는 설정에서 플래그 = 1, TTQ·Terminal Type을 함께 설정</li><li>Offline approved / declined 표시 (Online PIN·Issuer Update 없음)</li><li>나중에 보낼 승인 요청 데이터 저장</li></ul></div></div></div>
+<div class="feat"><div class="fh"><b>Issuer Update Processing</b></div><p class="fd">발급사가 온라인 응답에 실어 보낸 카드 명령(Issuer Script)을 재탭 때 카드에 전달한다.</p><div class="fg"><div><h4>카드 통신</h4><ul><li>2차 탭: 같은 AID SELECT 후 명령을 순서대로</li><li>앱 잠금·해제, 데이터·레코드 변경</li></ul></div><div><h4>펌웨어</h4><ul><li>스크립트 묶음은 거래당 하나만 허용</li><li>지원 명령만 하나씩 그대로 전달</li><li>실패하면 TVR에 표시하고 남은 명령은 보내지 않음</li><li>끝나면 Data Storage 쓰기(있을 때) 후 TVR·TSI 반환</li></ul></div><div><h4>SDK</h4><ul><li>호스트 응답(승인 코드 + Issuer Script) 작성</li><li>"Please present card again" 표시</li><li>TVR·TSI 결과 기록</li></ul></div></div></div>
+
+<h3 id="onoff">3.4 필수 구현이지만 끌 수 있는 기능: 설정 방법</h3>
+<p>ICS에서 Yes로 선언한 기능도 항상 동작하지는 않는다. 펌웨어는 모두 구현해 두고, 사용 여부는 아래 설정으로 정한다. 따로 끄는 명령은 없고, 플래그를 0으로 두거나 TTQ 비트를 0으로 두는 방식이다. Data Storage·Extended Logging·Tearing Recovery는 카드도 지원해야 동작한다.</p>
+<div class="feat onf"><div class="fh"><b>Data Storage · Extended Logging</b><span class="sdk need">SDK 설정 필요</span></div><div class="fg"><div><h4>켜고 끄는 설정</h4><p>각 Supported 플래그 + 카드 지원</p></div><div><h4>기본값</h4><p>꺼짐. 해당 기능을 시험하는 설정에서만 켬</p></div><div><h4>SDK</h4><p>설정마다 0/1 전송. Data Storage를 켤 때는 읽을 칸 목록도 함께</p></div></div></div>
+<div class="feat onf"><div class="fh"><b>Deferred Authorization</b><span class="sdk need">SDK 설정 필요</span></div><div class="fg"><div><h4>켜고 끄는 설정</h4><p>Deferred Authorization Supported 플래그</p></div><div><h4>기본값</h4><p>꺼짐</p></div><div><h4>SDK</h4><p>플래그와 TTQ·Terminal Type을 함께 바꿈</p></div></div></div>
+<div class="feat onf old"><div class="fh"><b>Exception List · Status Check · Zero Amount</b><span class="sdk need">SDK 설정 필요</span></div><div class="fg"><div><h4>켜고 끄는 설정</h4><p>목록 내용(비우면 사실상 미사용), 각 플래그</p></div><div><h4>기본값</h4><p>시험 설정 세트별로 다름</p></div><div><h4>SDK</h4><p>설정마다 전송</p></div></div></div>
+<div class="feat onf"><div class="fh"><b>Issuer Update Processing</b><span class="sdk ttq">SDK 설정 TTQ에 포함</span></div><div class="fg"><div><h4>켜고 끄는 설정</h4><p>별도 플래그 없음, TTQ 비트</p></div><div><h4>기본값</h4><p>켜짐. Deferred 설정에서 끔</p></div><div><h4>SDK</h4><p>TTQ 값에 포함. 스크립트 케이스는 호스트 응답에 Issuer Script</p></div></div></div>
+<div class="feat onf old"><div class="fh"><b>CDCVM / ODA for online</b><span class="sdk ttq">SDK 설정 TTQ에 포함</span></div><div class="fg"><div><h4>켜고 끄는 설정</h4><p>TTQ 비트</p></div><div><h4>기본값</h4><p>시험 설정 세트별로 지정</p></div><div><h4>SDK</h4><p>TTQ 값에 포함</p></div></div></div>
+<div class="feat onf"><div class="fh"><b>Tearing Recovery · Extended Selection</b><span class="sdk no">SDK 고정값 전송</span></div><div class="fg"><div><h4>켜고 끄는 설정</h4><p>각 Support 플래그(+ Tearing은 카드 지원)</p></div><div><h4>기본값</h4><p>ICS 선언(Yes)대로 켬. 시험 설정에서 바꾸지 않음</p></div><div><h4>SDK</h4><p>모든 설정에 1을 명시해 전송</p></div></div></div>
+<p class="note">플래그가 없으면 꺼진 것으로 본다. 리더는 받은 설정을 flash에 저장하므로, 이전 설정 값이 남지 않게 <b>SDK는 설정마다 모든 플래그를 1 또는 0으로 명시해 보낸다</b>.</p>
+</div></section>
+
+<section class="band alt" id="func"><div class="wrap">
+<h2>4. 기능 요구사항</h2>
+<p><b>Acquirer option</b>은 "단말에 반드시 구현하고 사용 여부만 매입사가 고른다"는 뜻이라 필수로 분류했다. <span class="tag m">Mandatory</span> <span class="tag a">Acquirer option · 구현 필수</span> <span class="tag">Conditional · 조건 충족 시 필수</span> 왼쪽 색 띠 = 이번 D-PAS 때문에 새로 구현하는 것.</p>
+<h3>4.1 1차 탭: 카드 통신 구간</h3>
+<div class="fns" id="t1"></div>
+<h3>4.2 카드 제거 후 단말 처리 구간</h3>
+<div class="fns" id="t2"></div>
+<h3>4.3 Second presentment(재탭) 구간</h3>
+<div class="fns" id="t3"></div>
+</div></section>
+
+<section class="band" id="conf"><div class="wrap">
+<h2>5. 단말 설정 항목: 출처와 전송 경로</h2>
+<p>Discover는 시험 설정을 문서로 준다. 기준 세트 하나와, 거기서 일부만 바꾼 파생 세트들이다. 값은 출처에 따라 아래처럼 나뉜다.</p>
+<div class="bxg2"><div class="fn"><div class="bh"><b>세트별 가변값</b><span class="badge t">SDK가 설정마다 전송</span></div><p>AID 조합, 거래·Floor·CVM 한도, Status Check·Zero Amount, TTQ, Terminal Capabilities, Terminal Type, 기능 플래그, 읽을 데이터 칸 목록, Exception List</p></div><div class="fn"><div class="bh"><b>공통 고정값</b><span class="badge t">모든 설정 파일에 동일</span></div><p>국가·통화 코드, 앱 버전, Floor Limit, 가맹점 이름 등</p></div><div class="fn"><div class="bh"><b>CAPK</b><span class="badge t">SDK가 시험 전 한 번</span></div><p>Discover 시험용 공개키. flash에 저장되어 전원을 꺼도 남는다</p></div><div class="fn"><div class="bh"><b>단말 고유값</b><span class="badge t">리더 사양으로 결정</span></div><p>리더 일련번호, 리더 능력 비트(비접촉 전용 등)</p></div><div class="fn"><div class="bh"><b>거래별 값</b><span class="badge t">거래 요청마다</span></div><p>금액, 거래 종류, 날짜·시간</p></div><div class="fn"><div class="bh"><b>리더 생성값</b><span class="badge t">전송 대상 아님</span></div><p>Unpredictable Number, TVR·TSI, TTQ 동적 비트(온라인 필요·CVM 필요), Tearing Log</p></div></div>
+<p class="note">TTQ는 세 군데에서 온다: 세트가 지정한 비트, 리더 능력 비트, 거래 중 전처리 결과 비트.</p>
+</div></section>
+
+<section class="band alt" id="sim"><div class="wrap">
+<h2>6. SDK 설계: 설정을 SDK에서 작성해 리더에 설정</h2>
+<p>VISA 인증에 쓴 SDK와 같은 구조로 따로 만든다. Discover는 설정 파일을 주지 않으므로 시험 설정 세트를 SDK 설정 파일 양식으로 옮겨 쓴다.</p>
+<h3>6.1 VISA SDK 대비 차이</h3>
+<div class="bxg1"><div class="fn"><b>설정 출처</b><div class="cmp2"><div><h4>VISA</h4><p>테스트 플랜이 주는 설정 파일</p></div><div><h4>Discover</h4><p>SDK에서 작성(시험 설정 세트를 옮김)</p></div></div></div><div class="fn"><b>리더 설정</b><div class="cmp2"><div><h4>VISA</h4><p>단말 설정, AID 설정, CRL</p></div><div><h4>Discover</h4><p>같은 명령 사용(신규 명령 없음). 운영자 규칙은 펌웨어 내장, CAPK는 따로</p></div></div></div><div class="fn"><b>온라인 응답</b><div class="cmp2"><div><h4>VISA</h4><p>승인 응답 코드</p></div><div><h4>Discover</h4><p>승인 응답 코드 + Issuer Script</p></div></div></div><div class="fn"><b>화면</b><div class="cmp2"><div><h4>VISA</h4><p>VISA 문구</p></div><div><h4>Discover</h4><p>D-PAS 사양서의 화면 메시지</p></div></div></div></div>
+<h3>6.2 리더 설정 순서</h3>
+<div class="bxg1"><div class="fn step"><div class="bh"><b>0. 시험 전 한 번</b></div><p>CAPK 저장</p></div><div class="fn step"><div class="bh"><b>1. 설정 선택</b></div><p>시험 케이스에 연결된 설정 파일을 읽음</p></div><div class="fn step"><div class="bh"><b>2. 버전 확인</b></div><p>리더·D-PAS 커널 버전</p></div><div class="fn step"><div class="bh"><b>3. 단말 설정 → AID 설정 → CRL</b></div><p>세트별 값과 공통 값 전송</p></div><div class="fn step"><div class="bh"><b>4. 거래</b></div><p>금액·거래 종류·날짜</p></div><div class="fn step"><div class="bh"><b>5. 결과 처리</b></div><p>화면 표시, 온라인 응답, 필요하면 재탭</p></div></div>
+<p class="note">설정을 고를 때마다 값이 같아도 2~3단계를 전부 다시 보낸다(이전 세트 값이 남지 않게).</p>
+<h3>6.3 화면 메시지</h3>
+<div class="bxg2"><div class="fn"><b>대기 / 거래 시작</b><p>Welcome / Purchase amount $XXX.XX, Cashback amount $XXX.XX</p></div><div class="fn"><b>처리 중 / 온라인 승인 중</b><p>Processing / Online processing</p></div><div class="fn"><b>결과</b><p>Offline approved, Offline declined, Online approved, Online declined</p></div><div class="fn"><b>CVM</b><p>Please enter PIN / Approved. Please sign.</p></div><div class="fn"><b>재탭</b><p>Please present card again</p></div><div class="fn"><b>오류</b><p>No Card in the field, Failure reading card data, Card not accepted, Please present only one card, Please use another card</p></div></div>
+<p class="note">비접촉 전용 단말이라 "Insert or swipe the card"는 쓰지 않는다.</p>
+<h3>6.4 SDK 처리 항목</h3>
+<div class="bxg2"><div class="fn ics"><b>휴대폰 확인 메시지</b><p>"Please look at your handset to obtain further instructions." 또는 "Please authenticate yourself to your device and try again." 표시 후 거래를 끝내고 같은 거래를 자동으로 다시 시작한다.</p></div><div class="fn"><b>다른 인터페이스 없음</b><p>비접촉 전용이라 인터페이스 전환 안내 대신 종료, 다른 카드 요청, 거절로 처리한다.</p></div><div class="fn ics"><b>결과 표시 시점</b><p>Issuer Script·데이터 칸 쓰기 결과와 관계없이 발급사 승인 결과를 표시한다. 쓰기가 실패하면 운영자 판단으로 취소할 수 있다.</p></div><div class="fn"><b>카드 표시 정보</b><p>Application Label은 필수 항목. 앱 이름·언어 정보는 형식이 틀리면 버리고 없는 것으로 처리한다.</p></div><div class="fn"><b>온라인 통신 실패</b><p>응답이 없으면 온라인 불가로 보고, 다른 인터페이스가 없으므로 거절한다.</p></div><div class="fn ics"><b>나중에 보낼 데이터</b><p>Deferred Authorization으로 먼저 승인한 거래는 저장해 두었다가 승인 요청을 보내고, Issuer Script 처리 후에는 결과를 발급사에 보낸다.</p></div></div>
+</div></section>
+
+<section class="band" id="cert"><div class="wrap">
+<h2>7. 인증 절차</h2>
+<p>비접촉 단말은 기능 시험(Functional Evaluation)만 받고, 시작 전에 EMVCo 비접촉 단말 L1 승인이 있어야 한다.</p>
+<div class="bxg1"><div class="fn step"><b>1. 계약·회사 등록</b><p>Discover와 계약하고 회사를 등록한다. 회사 등록은 한 번만 하면 된다</p></div><div class="fn step"><b>2. 제품 등록·시험소 선택</b><p>제품을 등록하고 인증 시험소를 골라 Discover 승인을 받는다</p></div><div class="fn step"><b>3. ICS 제출</b><p>ICS를 작성해 승인받는다. 승인 후 ICS를 바꾸면 그때까지 한 시험을 다시 한다</p></div><div class="fn step"><b>4. 시험 범위</b><p>시험소가 제안하고 Discover가 정한다. 새 제품은 전체 시험</p></div><div class="fn step"><b>5. 기능 시험</b><p>원하면 디버그 시험을 먼저 하고 본 시험을 받는다. 본 시험 중에는 제품을 수정할 수 없다</p></div><div class="fn step"><b>6. 결과·승인</b><p>시험소가 결과를 Discover에 보내고 LoA가 발급된다</p></div><div class="fn step"><b>7. 유지·갱신</b><p>승인 후 바뀌는 내용은 Discover에 보고하고, LoA는 만료 전에 갱신한다</p></div></div>
+</div></section>
+
+<section class="band alt" id="gloss"><div class="wrap">
+<h2>8. 용어 정의</h2>
+<p>이 문서에서 사용하는 약어를 정의한다.</p>
+<div class="bxg2" id="gl"></div>
+</div></section>
+
+<script>
+{
+const T={m:'Mandatory',a:'Acquirer option · 구현 필수',c:'Conditional'};
+const tag=(k,cond)=>`<span class="tag ${k==='c'?'':k}">${T[k]}${cond?' · '+cond:''}</span>`;
+const NEWF=['Extended Logging','Tearing Recovery','Data Storage','Deferred Authorization','Issuer Update Processing','스크립트 명령'];
+const rows={
+t1:[
+['Pre-processing','m','탭 전에 금액을 한도·Zero Amount·Status Check와 비교해 TTQ 결정'],
+['Terminal Transaction Qualifier (TTQ)','m','단말 능력과 전처리 결과를 카드에 전달'],
+['Application Selection','m','SELECT PPSE → 후보 목록 → 앱 SELECT'],
+['Initiate Application Processing','m','GPO / DATA GPO. 응답 하나에 AIP·AFL·최종 암호문이 온다'],
+['Extended Logging','a','GPO 데이터 뒤에 가맹점 데이터를 붙여 카드 거래 로그에 남김'],
+['Read Application Data','m','AFL 레코드를 READ RECORD로 읽음. 여기서 카드를 떼도 됨'],
+['Tearing Recovery','a','끊긴 거래를 같은 카드 재탭 때 RESUME GPO로 이어서 처리'],
+['Data Storage — 읽기','a','GET DATA·READ RECORD로 데이터 칸 읽기']],
+t2:[
+['Offline Data Authentication: CDA','c','카드 서명 검증. 온라인 거래에도 수행(ODA for online)','오프라인·Deferred면 필수'],
+['Cardholder Verification Method','m','카드 요구와 TTQ로 Online PIN / Signature / CDCVM / No CVM 중 수행'],
+['CVM: CDCVM','a','휴대폰에서 끝낸 본인 확인 결과를 인정'],
+['Processing Restrictions','m','유효기간·유효 시작일·앱 버전·Exception List 확인 → TVR'],
+['Processing Restrictions: Application Usage Control','c','국내/해외·거래 종류 제한 확인','오프라인 거래면 필수'],
+['Terminal Action Analysis','m','TVR·카드 요구·TTQ·암호문 종류로 승인·거절·온라인 결정'],
+['Online Processing','c','ARQC를 발급사로 보내 승인 응답·Issuer Script 수신. 승인 응답 처리는 SDK가 전담','Offline only가 아니면 필수'],
+['Completion','m','최종 결과 확정·화면 표시'],
+['Deferred Authorization','a','CDA가 성공하면 먼저 승인하고 승인 요청은 나중에 보냄']],
+t3:[
+['Issuer Update Processing','c','온라인 응답의 Issuer Script를 재탭 때 카드에 전달','Offline only가 아니면 필수'],
+['스크립트 명령: APPLICATION BLOCK / UNBLOCK, PUT DATA, UPDATE RECORD','a','앱 잠금·해제, 카드 데이터 변경, 레코드 갱신'],
+['Data Storage — 쓰기','a','1차 탭 DATA GPO 또는 재탭 PUT DATA로 데이터 칸 쓰기']]
+};
+const G=[
+['ICS','Implementation Conformance Statement. 단말이 어떤 기능을 지원하는지 선언하는 양식. 시험 범위가 여기서 정해진다'],
+['LoA','Letter of Approval. 인증 통과 후 받는 승인서'],
+['TTQ (9F66)','Terminal Transaction Qualifiers. 단말이 할 수 있는 일과 이번 거래 조건을 카드에 알리는 값'],
+['TVR (95) / TSI (9B)','Terminal Verification Results / Transaction Status Information. 단말이 거래 중 확인한 문제와 수행한 단계를 비트로 기록'],
+['TAA','Terminal Action Analysis. 거래 결과(승인·거절·온라인)를 정하는 단계'],
+['CDA','Combined Data Authentication. 카드가 암호문에 서명하고 단말이 공개키로 검증하는 오프라인 인증'],
+['CAPK / CRL','인증기관 공개키(CA Public Key)와 폐기된 발급사 인증서 목록(Certificate Revocation List)'],
+['ARQC / TC / AAC','카드 암호문 종류: 온라인 승인 요청 / 오프라인 승인 / 거절'],
+['ARC (8A)','Authorization Response Code. 발급사 승인 응답 코드'],
+['PDOL / AFL','GPO 때 카드가 요구하는 단말 데이터 목록 / 읽어야 할 카드 레코드 위치'],
+['GPO','GET PROCESSING OPTIONS. D-PAS는 이 응답 하나에 최종 암호문까지 온다'],
+['CDCVM','Consumer Device CVM. 휴대폰 자체 인증(지문·비밀번호)'],
+['Data Container','카드 안 운영자 데이터 칸'],
+['Operator','Data Storage·Extended Logging을 쓰는 교통 사업자·가맹점'],
+['Tearing Log','끊긴 거래를 이어가기 위해 단말이 GPO 직전에 저장하는 거래 정보'],
+['Issuer Script','발급사가 온라인 응답에 실어 보내는 카드 명령']];
+document.getElementById('gl').innerHTML=G.map(r=>`<div class="fn"><b>${r[0]}</b><p>${r[1]}</p></div>`).join('');
+for(const id in rows)document.getElementById(id).innerHTML=rows[id].map(r=>`<div class="fn${NEWF.some(k=>r[0].startsWith(k))?' ics':''}"><b>${r[0]}</b><div class="tags">${tag(r[1],r[3])}</div><p>${r[2]}</p></div>`).join('');
+
+const B=[
+[20,40,240,'PPSE·전처리','',0],[290,40,240,'앱 선택','',0],[560,40,250,'Data Storage 읽기','',1],[840,40,260,'GPO / RESUME GPO','Extended Logging',1],[1130,40,250,'READ RECORD','',0],
+[20,215,200,'Tearing 분석','',1],[250,215,200,'CDA','',0],[480,215,200,'CVM','',0],[710,215,200,'처리 제한','',0],[940,215,200,'단말 판정','',0],[1170,215,210,'온라인·완료','',0],
+[20,390,300,'같은 AID 재선택','',0],[380,390,320,'Issuer Script 전달','',1],[760,390,320,'Data Storage 쓰기','',1]];
+let s='';
+for(const [x,y,w,a,b,h] of B){
+s+=`<rect x="${x}" y="${y}" width="${w}" height="64" rx="10" fill="${h?'var(--accbg)':'var(--bg)'}" stroke="${h?'var(--acc)':'var(--line)'}" stroke-width="${h?2.5:1.5}"/>`+
+`<text x="${x+w/2}" y="${y+(b?28:38)}" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">${a}</text>`+
+(b?`<text x="${x+w/2}" y="${y+50}" text-anchor="middle" font-size="14" fill="var(--mute)">${b}</text>`:'');
+}
+const arrows=[[260,290,72],[530,560,72],[810,840,72],[1100,1130,72],[220,250,247],[450,480,247],[680,710,247],[910,940,247],[1140,1170,247],[320,380,422],[700,760,422]];
+for(const [x1,x2,y] of arrows)s+=`<path d="M${x1} ${y}H${x2-2}" fill="none" stroke="var(--mute)" stroke-width="1.6" marker-end="url(#ar)"/>`;
+document.getElementById('boxes').innerHTML=s;
+}
+for(const el of document.querySelectorAll('main td, main p, .wrap td, .wrap p, li')){
+  if(el.closest('header'))continue;
+  el.innerHTML=el.innerHTML.replace(/([^\d\s])\.\s+(?=[^\s<])/g,'$1.<br>');
+}
+</script>
+</body>
+</html>

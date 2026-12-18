@@ -934,5 +934,60 @@ PIN Block: 04 12 71 98 76 FE DC BA  ← XOR 결과, 3DES/AES로 암호화 전송
                 </a>
             </div>
         `
+    },
+    {
+        id: 28,
+        title: "Discover D-PAS 비접촉 Kernel 개요",
+        category: "security",
+        categoryKo: "보안 및 인증 규격",
+        badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900",
+        author: "성현진 연구원 (모듈개발팀)",
+        date: "2026.12.18",
+        readTime: "읽는 시간 10분",
+        summary: "Discover D-PAS Connect 비접촉 커널의 거래 흐름과 고유 기능 5종(Data Storage, Extended Logging, Tearing Recovery, Deferred Authorization, Issuer Update Processing)을 정리하고, 리더 펌웨어와 PC SDK의 역할 분담과 인증 진행 개요를 살펴봅니다.",
+        tags: ["Discover", "D-PAS", "Kernel", "EMV", "Contactless", "DataStorage", "TearingRecovery"],
+        content: `
+            <h3>D-PAS Kernel이란</h3>
+            <p>D-PAS는 Discover Global Network의 EMV 칩 결제 애플리케이션입니다. 비접촉 단말 커널은 PPSE, SELECT, GPO, READ RECORD로 이어지는 EMV 비접촉 흐름을 따르면서, 교통·가맹점 환경을 위한 고유 기능을 더한 구조입니다.</p>
+
+            <h3>거래 흐름</h3>
+            <ol>
+                <li><strong>앱 선택</strong>: PPSE로 후보 AID를 받고 SELECT AID로 카드의 D-PAS 기능 지원 정보를 확인합니다.</li>
+                <li><strong>처리 시작</strong>: GPO 응답 하나로 최종 암호문까지 받습니다. GENERATE AC 단계가 없어 카드 교환이 짧습니다.</li>
+                <li><strong>데이터 읽기</strong>: READ RECORD로 카드 데이터를 읽고 나면 카드를 떼도 됩니다.</li>
+                <li><strong>카드 없이 판단</strong>: 오프라인 인증(CDA), CVM, 처리 제한, 단말 판정을 거쳐 승인·거절·온라인 요청을 결정합니다.</li>
+                <li><strong>재탭</strong>: 발급사 명령이나 운영자 데이터 쓰기가 있으면 카드를 다시 대도록 안내합니다.</li>
+            </ol>
+
+            <h3>고유 기능 5종</h3>
+            <ul>
+                <li><strong>Data Storage</strong>: 카드 안의 운영자 데이터 칸을 거래 중에 읽고 씁니다.</li>
+                <li><strong>Extended Logging</strong>: 가맹점 데이터를 카드 거래 로그에 함께 남깁니다.</li>
+                <li><strong>Tearing Recovery</strong>: 카드가 일찍 떨어져 끊긴 거래를 같은 카드 재탭으로 이어서 처리합니다.</li>
+                <li><strong>Deferred Authorization</strong>: 실시간 온라인이 어려운 곳에서 먼저 승인하고 승인 요청은 나중에 보냅니다.</li>
+                <li><strong>Issuer Update Processing</strong>: 발급사가 보낸 카드 명령을 재탭 때 카드에 전달합니다.</li>
+            </ul>
+
+            <h3>펌웨어와 SDK 역할 분담</h3>
+            <p>카드가 필드에 있는 동안 끝나야 하는 처리(카드 명령, 오프라인 인증, CVM, 고유 기능 처리)는 리더 펌웨어가 맡고, 리더 설정·거래 요청·호스트 응답·결과 표시는 PC SDK가 맡습니다. 펌웨어는 모든 기능을 구현해 두고, 실제 사용 여부는 단말 설정과 카드 지원 여부로 정합니다.</p>
+
+            <div class="mt-10 mb-6 p-5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
+                <p class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">핵심 약어 정리</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm text-slate-700 dark:text-slate-300">
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">D-PAS</code> — Discover Payment Application Specification, Discover EMV 결제 애플리케이션</div>
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">PPSE</code> — Proximity Payment System Environment, 비접촉 결제 앱 목록 파일</div>
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">GPO</code> — Get Processing Options, 거래 처리를 시작하는 카드 명령</div>
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">CDA</code> — Combined Data Authentication, 카드 서명으로 하는 오프라인 인증</div>
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">CVM</code> — Cardholder Verification Method, 카드 소지자 인증 방식</div>
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">ICS</code> — Implementation Conformance Statement, 단말 구현 기능 선언서</div>
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">LoA</code> — Letter of Approval, 인증 통과 후 받는 승인서</div>
+                    <div><code class="font-bold text-emerald-600 dark:text-emerald-400">Issuer Script</code> — 발급사가 온라인 응답에 실어 보내는 카드 명령</div>
+                </div>
+            </div>
+            <a href="./kernel/discover.html" target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-black text-white transition hover:bg-primary-700">
+                <span>자료 열기</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </a>
+        `
     }
 ];
